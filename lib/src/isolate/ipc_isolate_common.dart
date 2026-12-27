@@ -2,11 +2,13 @@ import '../pipe/ipc_message.dart';
 import 'ipc_isolate_registry.dart';
 
 // ----------------------------------------------------------------------------
-/// Internal task ID counter
+/// Internal task ID counter.
 int _ipcIsolateInternalTaskIdCounter = 1000;
 
 // ----------------------------------------------------------------------------
-/// [IpcIsolateWorkerMethod] function definition for Isolate Task Worker
+/// The preferred definition for a child isolate worker method.
+/// While traditional method definition (ie. void Function(List<dynamic> args) is also supported.
+/// The
 typedef IpcIsolateWorkerMethod = dynamic Function(IpcIsolateWorker worker);
 
 // ----------------------------------------------------------------------------
@@ -15,7 +17,7 @@ typedef IpcIsolateWorkerMethod = dynamic Function(IpcIsolateWorker worker);
 typedef IpcMessageHandler = dynamic Function(IpcMessage msg);
 
 // ----------------------------------------------------------------------------
-/// [IpcIsolateProgressCallback] provides updates to parent caller on progress of spawned isolate task
+/// [IpcIsolateProgressCallback] provides updates to parent caller on progress of spawned isolate task.
 /// [percentage] - (Optional) percentage of isolate task completed
 /// [activity] - (Optional) current activity being performed
 /// [detail] - (Optional) additional information regarding the activity
@@ -23,12 +25,12 @@ typedef IpcMessageHandler = dynamic Function(IpcMessage msg);
 typedef IpcIsolateProgressCallback = void Function(double? percentage, String? activity, String? detail, dynamic data);
 
 // ----------------------------------------------------------------------------
-/// [IpcVoidCallback] a basic callback function definition
+/// [IpcVoidCallback] a basic callback function definition.
 typedef IpcVoidCallback = dynamic Function();
 
 // ----------------------------------------------------------------------------
 /// Basic task information (ie. name, method, arguments) derived from [IpcTaskDetail].
-/// The id is dynamically generated in [IpcTaskDetail]
+/// The id is dynamically generated in [IpcTaskDetail].
 class IpcTaskInfo {
   /// [IpcTaskInfo] constructor that provides basic information about the task
   IpcTaskInfo({required this.id, this.name, this.method, required this.args }) {
@@ -93,21 +95,47 @@ class IpcTaskDetail {
 
 }
 
+/// Isolate tasks uses IpcIsolateWorker interface to check status and communicate
+/// back to the parent caller of the task/process.
 abstract interface class IpcIsolateWorker {
+  /// Basic task information (ie. id, name, method, and arguments (args).
   IpcTaskInfo get task;
 
+  /// Check if parent requested child task to cancel.  If so, an [IpcIsolateCancelledException]
+  /// is thrown immediately.  Call this method periodically while perform task to allow parent
+  /// to abort a running task.
   void checkCancellation();
+
+  /// Check if parent requested child task to cancel.  An exception is NOT thrown, child task
+  /// should try to exit cleanly.
   bool get isCancelled;
 
+  /// Send parent notification that child decided to cancel operation (usually due to some
+  /// application specific condition).
   void sendCancelled();
+
+  /// Send parent an error/exceptionc.  Notifying the parent that child has encountered an error
+  /// and has aborted.
   void sendError(dynamic e);
 
+  /// Send progress information to parent
+  /// [percentage] A number between 0.0 to 1.0 indicating percentage of task completed (ie. 0.25 = 25%)
+  /// [activity] Application-specific activity the child task is currently performing.
+  /// [detail] Any additional human-readable information the child task wants to send to the parent
+  /// [userdata] Any application-specific data or intermediate data/result the child wants to send to the parent
   void sendProgress(double percentage, String activity, [String? detail, dynamic userdata]);
+
+  /// Send an IPC message to the parent.
+  /// [msg] IPC message contain type and dynamic data.
   void sendMessage(IpcMessage msg);
 
+  /// Send result of task, notifying the parent that the task has completed with result
+  /// [result] A result object containing return code, status message, timestamp, and resulting data.
   void sendResult(IpcIsolateResult result);
 
+  /// Check if messages are being queued if there are no message handlers registered.
   bool get queueMessages;
+  /// Set whether messages should be queued if there are no message handlers registered.
   set queueMessages(bool flag);
 
   Future<bool> registerMessageHandler(IpcMessageHandler handler);
@@ -123,21 +151,32 @@ class IpcIsolateResult {
   /// [data] - (dynamic) user-defined result from isolate task completion
   IpcIsolateResult({this.rc, this.status, this.data});
 
+  /// An application specific result code.  Typically 0 means success, and any
+  /// non-zero value means a some user-defined error code.
   int? rc;
+  /// An application specific status message.
   String? status;
+  /// Timestamp when result was generated.
   final DateTime timestamp = DateTime.now();
+  /// Application specific data containing actual result data from the child task.
   dynamic data;
 
-  // if the result does not contain data (or is void)
-  // this may occur, if a task completed w/o returning any result, error or cancellation information
+  /// Check if the result does not contain data (or is void).
+  /// This may occur if a task completed w/o returning any result, error or cancellation information.
   bool get isNonResult => (rc == null && status == null && data == null);
 }
 
+/// An general-purpose IPC Exception
 class IpcException implements Exception {
+  /// Exception message text.
   final String message;
+
+  /// Constructor of general-purpose IPC Exception.
   IpcException([
     this.message = 'Requested IPC operation failed.',
   ]);
+
+  /// String representation of exception
   @override
   String toString() => message;
 }
@@ -145,10 +184,15 @@ class IpcException implements Exception {
 
 /// An exception indicating the worker isolate cancelled it's operations
 class IpcIsolateCancelledException implements Exception {
+  /// Cancellation message text.
   final String message;
+
+  /// Constructor of Isolate cancellation exception
   IpcIsolateCancelledException([
     this.message = 'Isolate background processing cancelled',
   ]);
+
+  /// String representation of exception
   @override
   String toString() => message;
 }

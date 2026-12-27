@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'ipc_message.dart';
-import 'ipc_pipe_channel.dart';
 
 /// One-way buffered pipe backed by a single-subscription [StreamController].
 ///
@@ -91,7 +90,9 @@ class IpcDirectedPipeEndpoint {
   }
 }
 
-/// Bi-directional Unix-style pipe connecting [serverSide] and [clientSide].
+/// Bi-directional Unix-style pipe connecting [serverSide] and [clientSide].  Useful
+/// when messages may be sent while the other side is not ready to receive message. An
+/// internal queue ensure messages are not dropped until receiving side is ready to process them.
 ///
 /// Messages sent via `serverSide.send(...)` arrive on `clientSide.input`, and messages sent
 /// via `clientSide.send(...)` arrive on `serverSide.input`.
@@ -102,10 +103,10 @@ class IpcDirectedPipeChannel {
   /// Directed channel carrying messages from [clientSide] to [serverSide].
   final _IpcDirectedPipe _clientSideToServerSide = _IpcDirectedPipe();
 
-  /// First endpoint of the channel.
+  /// Service-side (or first endpoint) of the channel.
   late final IpcDirectedPipeEndpoint serverSide;
 
-  /// Second endpoint of the channel.
+  /// Client-side (or second endpoint) of the channel.
   late final IpcDirectedPipeEndpoint clientSide;
 
   /// Wires [serverSide] and [clientSide] to opposite directional pipes.

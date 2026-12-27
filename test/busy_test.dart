@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:it_ipc_messaging/it_ipc_messaging.dart';
@@ -46,19 +44,19 @@ void testBusyIndicator() {
     debugPrint("Application is busy: ${busyIndicator.isBusy}");
     expect(busyIndicator.isBusy, equals(true));
 
-    debugPrint("${busyIndicator} w/ user data: ${busyIndicator.userData}");
+    debugPrint("$busyIndicator w/ user data: ${busyIndicator.userData}");
     expect(busyIndicator.userData, equals("red"));
 
     busyIndicator.exit();
     expect(busyIndicator.isBusy, equals(true));
 
-    debugPrint("${busyIndicator} w/ user data: ${busyIndicator.userData}");
+    debugPrint("$busyIndicator w/ user data: ${busyIndicator.userData}");
     expect(busyIndicator.userData, equals("yellow"));
 
     WaitUtility.waitForCondition((_,_) {
       if (busyIndicator.isBusy) {
         busyIndicator.exit();
-        debugPrint("${busyIndicator} w/ user data: ${busyIndicator.userData}");
+        debugPrint("$busyIndicator w/ user data: ${busyIndicator.userData}");
         return !busyIndicator.isBusy;
       } else {
         return true;

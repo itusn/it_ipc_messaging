@@ -4,13 +4,18 @@ import 'dart:core';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
-import 'package:it_ipc_messaging/isolate/ipc_isolate_registry.dart';
 
-import 'ipc_isolate_common.dart';
 import '../pipe/ipc_message.dart';
+import 'ipc_isolate_registry.dart';
+import 'ipc_isolate_common.dart';
 
 // ----------------------------------------------------------------------------
-// Active isolate worker interface
+/// The currently active isolate worker interface.
+///
+/// This may be used by traditional child isolate methods that do NOT use [IpcIsolateWorkerMethod]
+/// method definition, but rather use the traditional definition of:
+///     void Function(List<dynamic> args)
+/// If no child task is running, the value of [ipcActiveIsolateWorker] is set to null.
 IpcIsolateWorker? ipcActiveIsolateWorker;
 
 /// Main entry point of Isolate Worker.  The method is invoked internally

@@ -1,8 +1,9 @@
 import 'dart:async';
 
 /// Busy Indicator is a utility class that is used to check whether
-/// an application is busy processing some activity or is idle.  Enter
-/// is called by the application when it is performing some activity.  Exit
+/// an application is busy processing some activity or is idle.
+///
+/// enter() is called by the application when it is performing some activity.  exit()
 /// is called when the application completes the activity.  If multiple activities
 /// are initiated with different durations, Busy indicator will be able to track
 /// whether some activity is currently being performed.  The utility class may

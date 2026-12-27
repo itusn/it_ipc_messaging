@@ -107,7 +107,10 @@ class _IpcCallerTaskEntry {
   bool isFinished = false;
 }
 
-/// [IpcIsolateExecutor] is used to invoke a worker isolate, and have it perform a desired task
+/// [IpcIsolateExecutor] is used to invoke a worker isolate, and have it perform a desired task.
+///
+/// Multiple tasks may be queued up, if [keepAlive] flag is set when creating the executor.  This allows
+/// the child isolate managed by the executor to be reused to execute multiple tasks sequentially.
 class IpcIsolateExecutor {
 
   /// Create an processing agent that will manage the life cycle of an isolate.
@@ -198,6 +201,9 @@ class IpcIsolateExecutor {
   void dispose() {
     _cleanup();
   }
+
+  /// Executor has been disposed or terminated.  It can no longer start additional tasks.
+  bool get isDisposed => _finished;
 
   /// [start] creates an isolate and assigns a task to the isolate.  If the isolate was
   /// already created, it adds the tasks the queue, so it may run after the prior task

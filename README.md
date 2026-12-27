@@ -36,12 +36,14 @@ asynchronously.  Each side listens for messages and processes them
 as they come, while also sending message to the other side.
 
 ---
-#### Example 1: One-to-Many or Many-to-Many
+#### 1: One-to-Many or Many-to-Many
+
+![Pipe Channel Architecture](doc/images/pipeChannel.png "Pipe Channel Architecture")
 
 Use IpcPipeChannel to have one or more services send and receive message 
 between one or more clients.
 
-**1.1 Service-side setup**
+#### 1.1 Service-side setup
 ```dart
   // Service-side Setup
   final IpcPipeChannel channel = IpcPipeChannel();
@@ -59,7 +61,7 @@ between one or more clients.
     });
 // ...
 ```
-**1.2 Client-side setup**
+#### 1.2 Client-side setup
 ```dart
   // For each Client: Client-side Setup
   final StreamSubscription<IpcMessage> subClientSide =
@@ -74,24 +76,26 @@ between one or more clients.
   channel.clientSide.send("...", [ /* list of arguments */ ]);
   // ...
 ```
-**1.3 Client-side tear-down**
+#### 1.3 Client-side tear-down
 ```dart
   // cancel subscription when done w/ messaging serverSide
   subClientSide.cancel();
 ```
-**1.4 Server-side tear-down**
+#### 1.4 Server-side tear-down
 ```dart
   // Service-side cancelation & teardown
   subServerSide.cancel();
   channel.dispose();
 ```
 ---
-#### Example 2: One-to-One (Loss-less messaging)
+#### 2: One-to-One (Loss-less messaging)
+
+![Directed Pipe Channel Architecture](doc/images/directedPipeChannel.png "Directed Pipe Channel Architecture")
 
 Use IpcDirectedPipeChannel when you don't want any messages from service side to be lost or dropped.  You want messages to be queued up until a client registers it's listener.  Once the first client registers its listener, it consumes all pending/queued up messages first.
 The code is identical to IpcPipeChannel.
 
-**2.1 Service-side setup**
+#### 2.1 Service-side setup
 ```dart
   // Service-side Setup - Setup Directed Pipe
   IpcDirectedPipeChannel channel = IpcDirectedPipeChannel();
@@ -109,7 +113,7 @@ The code is identical to IpcPipeChannel.
     });
   // ...
 ```
-**2.2 Client-side setup**
+#### 2.2 Client-side setup
 ```dart
   // For each Client: Client-side Setup
   final StreamSubscription<IpcMessage> subClientSide =
@@ -124,12 +128,12 @@ The code is identical to IpcPipeChannel.
   channel.clientSide.send("...", [ /* list of arguments */ ]);
   // ...
 ```
-**2.3 Client-side tear-down**
+#### 2.3 Client-side tear-down
 ```dart
   // cancel subscription when done w/ messaging serverSide
   subClientSide.cancel();
 ```
-**2.4 Service-side tear-down**
+#### 2.4 Service-side tear-down
 ```dart
   // Service-side cancelation & teardown
   subServerSide.cancel();
@@ -235,7 +239,15 @@ Keep-alive re-uses the isolate process, and sequentially runs each task requeste
   );
 ```
 
-#### 
+#### Child Isolate-side worker interface
+
+Use the IpcIsolateWorker worker instance to access information about the child task.
+This includes task id, name, method, and arguments.
+The worker interface allows the child task to check if parent requested cancellation,
+parent sent messages.  In addition, the child task can send progress update, messages, 
+a result, an error, or even a cancel from its side.
+
+
 ```dart
   Future<void> myIsolateMethod(IpcIsolateWorker worker) async {
     worker.task.id;   // task id #
@@ -307,7 +319,7 @@ or concurrent activities.  Before each activity is called, enter() is called, an
 activity finishes exit() is called.  The busy indicator tracks level of activity, which may then 
 be used to show a progress indicator or wait til the application has completed processing.
 
-**Create an instance of busy indicator**
+#### Create an instance of busy indicator
 ```dart
   BusyIndicator _busyIndicator = BusyIndicator(
     onEnter: () {
@@ -320,7 +332,7 @@ be used to show a progress indicator or wait til the application has completed p
     }
   );
 ```
-**Use around activity**
+#### Use around activity
 ```dart
   try {
     _busyIndicator.enter();
@@ -333,12 +345,12 @@ be used to show a progress indicator or wait til the application has completed p
 ```
 
 
-**Check if application is busy**
+#### Check if application is busy
 ```dart
   _busyIndicator.isBusy // returns true if busy, else false if idle 
 ```
 
-**Wait for processing to complete**
+#### Wait for processing to complete
 ```dart
   await _busyIndicator.wait() // wait for all processing to complete 
 ```

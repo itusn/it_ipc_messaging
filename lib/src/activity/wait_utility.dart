@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:math';
 
-/// A utility class contains wait routines (fixed, random, and conditional).
+/// The wait utility class provides methods to wait for fixed duration, random duration, or wait til a condition is met, or timeout reached.
 class WaitUtility {
 
   WaitUtility._();
 
   static final Random _random = Random(DateTime.now().millisecondsSinceEpoch);
 
-  /// Wait for a fixed duration [timeout]
+  /// Wait for a fixed duration
+  /// [timeout] - default timeout is 30 seconds.
   static Future<void> wait({Duration timeout = const Duration(seconds: 30)}) async {
     await Future.delayed(timeout);
   }
