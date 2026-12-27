@@ -1,0 +1,22 @@
+name: it_ipc_messaging
+description: "An ease-to-use flutter library for inter-process communication within and across processes (isolates)."
+version: 1.0.0
+homepage:
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  test: ^1.32.0
+
+
+flutter:
+
