@@ -1,3 +1,8 @@
+## 1.0.1
+- Example added
+- Minor updates to documentation
+- No functional changes
+
 ## 1.0.0
 Initial release contains:
 - Isolate Executor & Worker Interface

@@ -75,9 +75,17 @@ class IpcDirectedPipeEndpoint {
   bool get isDisposed => _isDisposed;
 
   /// Sends a message with [type] and optional [args] to the connected peer endpoint.
+  /// [type] type of message.
+  /// [args] arguments.
+  /// [send] calls [sendMessage] internally for consistency.
   void send(String type, [List<dynamic> args = const []]) {
+    sendMessage(IpcMessage(type, args));
+  }
+
+  /// Sends an [IpcMessage] to the connected peer endpoint.
+  void sendMessage(IpcMessage msg) {
     if (_isDisposed) return;
-    emitOutput(IpcMessage(type, args));
+    emitOutput(msg);
   }
 
   /// Marks this endpoint disposed and releases its underlying pipe resource.

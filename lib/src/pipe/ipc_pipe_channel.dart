@@ -5,7 +5,9 @@ import 'ipc_message.dart';
 /// One end of a bi-directional pipe, exposing separate input and output streams.
 /// Useful in one-to-many and many-to-many message exchange scenarios.
 class IpcPipeEndpoint {
+  /// input stream
   final Stream<IpcMessage> input;
+
   final StreamController<IpcMessage> _outputController =
       StreamController<IpcMessage>.broadcast();
 
@@ -16,14 +18,23 @@ class IpcPipeEndpoint {
   /// Outbound messages emitted by this endpoint.
   Stream<IpcMessage> get output => _outputController.stream;
 
+  /// is endpoint disposed
   bool get isDisposed => _isDisposed;
 
   /// Sends a typed message with optional arguments into the pipe.
+  /// [type] type of message.
+  /// [args] arguments.
+  /// [send] calls [sendMessage] internally for consistency.
   void send(String type, [List<dynamic> args = const []]) {
+    sendMessage(IpcMessage(type, args));
+  }
+
+  /// Sends an [IpcMessage] type message
+  void sendMessage(IpcMessage msg) {
     if (_isDisposed || _outputController.isClosed) {
       return;
     }
-    _outputController.add(IpcMessage(type, args));
+    _outputController.add(msg);
   }
 
   /// Closes this endpoint's outbound stream.
@@ -46,6 +57,7 @@ class IpcPipeChannel {
   /// Client-side (or second endpoint) of the channel.
   late final IpcPipeEndpoint clientSide;
 
+  /// Constructor for IPC Pipe Channel
   IpcPipeChannel() {
     final controllerServerSidetoClientSide =
         StreamController<IpcMessage>.broadcast();
@@ -88,6 +100,7 @@ class IpcPipeChannel {
     );
   }
 
+  /// Dispose of channel
   Future<void> dispose() async {
     await Future.wait([serverSide.dispose(), clientSide.dispose()]);
   }

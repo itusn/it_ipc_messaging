@@ -1,6 +1,6 @@
 name: it_ipc_messaging
 description: "An ease-to-use flutter library for inter-process communication within and across processes (isolates)."
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/itusn/it_ipc_messaging
 issue_tracker: https://github.com/itusn/it_ipc_messaging/issues
 

@@ -13,7 +13,8 @@ class IpcMessage {
   /// timestamp (in milliseconds since epoch) of when message was created
   final DateTime timestamp = DateTime.now();
 
+  /// String representation of IPC Message
   @override
   String toString() =>
-      '{PipeMessage type: $type, timestamp: $timestamp, args: $args}';
+      '{IpcMessage type: $type, timestamp: $timestamp, args: $args}';
 }

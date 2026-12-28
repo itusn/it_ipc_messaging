@@ -46,7 +46,7 @@ class WaitUtility {
     }
   }
 
-  // Wait for a random duration between [duration1] and [duration2]
+  /// Wait for a random duration between [duration1] and [duration2]
   static Future<void> waitForRandomDuration({
     Duration duration1 = const Duration(seconds: 30),
     Duration duration2 = const Duration(seconds: 60),
@@ -56,7 +56,7 @@ class WaitUtility {
     );
   }
 
-  // Get a random duration between two duration values
+  /// Get a random duration between two duration values
   static Duration randomDuration({
     Duration duration1 = const Duration(seconds: 30),
     Duration duration2 = const Duration(seconds: 60),

@@ -63,6 +63,8 @@ class IpcTaskInfo {
 /// Detail information for the tasks, including callbacks for on start, on progress, on message, and on finish events.
 /// A task ID is dynamically generated and assigned to the task detail.
 class IpcTaskDetail {
+  /// Constructor for [IpcTaskDetail].  It provides necessary information for [IpcIsolateExecutor]
+  /// to spawn an isolate and establish bidirectional communication between parent and child isolate.
   IpcTaskDetail({
     this.name,
     this.method,
@@ -88,7 +90,10 @@ class IpcTaskDetail {
   /// Arguments for task
   final List<dynamic> args;
 
+  /// Invoked when task is started in child isolate.
   final IpcVoidCallback? onStart;
+
+  /// Invoked when task is finished in child isolate.
   final IpcVoidCallback? onFinish;
 
   /// On progress update callback
@@ -150,8 +155,13 @@ abstract interface class IpcIsolateWorker {
   /// Set whether messages should be queued if there are no message handlers registered.
   set queueMessages(bool flag);
 
+  /// register a message handler to handle incoming messages from parent
   Future<bool> registerMessageHandler(IpcMessageHandler handler);
+
+  /// unregister a message handler
   void unregisterMessageHandler(IpcMessageHandler handler);
+
+  /// clear all message handlers
   void clearMessageHandlers();
 }
 

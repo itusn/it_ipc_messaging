@@ -123,6 +123,7 @@ class _IpcIsolateWorker {
   late ReceivePort _isolateReceivePort;
   // late bool _isolateCancelled = false;
 
+  /// Run checks for pending tasks in queue and executes them as they become available
   Future<void> run() async {
     try {
       while (await _waitForTask()) {
@@ -190,18 +191,22 @@ class _IpcIsolateWorker {
     }
   }
 
+  /// Send cancellation notice to parent executor/caller
   void sendCancelled(int id) {
     _isolateMainPort.send(['cancelled', id, 'Task was cancelled']);
   }
 
+  /// Send error notice to parent executor/caller
   void sendError(int id, dynamic e) {
     _isolateMainPort.send(['error', id, e.toString()]);
   }
 
+  /// Send a message to the parent caller
   void sendMessage(int id, IpcMessage message) {
     _isolateMainPort.send(['message', id, message]);
   }
 
+  /// Send progress update to the parent caller
   void sendProgress(
     int id,
     double percentage,
@@ -219,15 +224,18 @@ class _IpcIsolateWorker {
     ]);
   }
 
+  /// Send result to the parent/caller
   void sendResult(int id, IpcIsolateResult result) {
     _isolateMainPort.send(['result', id, result]);
   }
 
+  /// Send task started notification to the parent
   void sendTaskStarted(int id) {
     // report that current task has started, and there are # of queue tasks still pending (including current)
     _isolateMainPort.send(['started', id, DateTime.now(), _taskList.length]);
   }
 
+  /// Send task finished notification to the parent
   void sendTaskEnded(int id) {
     // report that current task has completed, and there are # of queue tasks pending
     // if queued tasks pending = 0, that means isolate is idle
@@ -237,6 +245,7 @@ class _IpcIsolateWorker {
   /// wait on next task
   Completer<void>? _waitOnNextTaskCompleter;
 
+  /// Wait for next task
   Future<bool> _waitForTask() async {
     // check if we need a new task
     if (_currentTask == null) {
