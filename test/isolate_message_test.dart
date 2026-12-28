@@ -30,21 +30,25 @@ Future<void> message_calculator(IpcIsolateWorker worker) async {
   // listen from message-based instructions
   await worker.registerMessageHandler((IpcMessage msg) {
     switch (msg.type) {
-      case "add": {
-        worker.sendMessage(IpcMessage("result",[msg.args[0] + msg.args[1]]));
-        break;
-      }
-      case "subtract": {
-        worker.sendMessage(IpcMessage("result",[msg.args[0] - msg.args[1]]));
-        break;
-      }
-      case "stop": {
-        busyIndicator.exit();
-        break;
-      }
-      default: {
-        worker.sendMessage(IpcMessage("invalid"));
-      }
+      case "add":
+        {
+          worker.sendMessage(IpcMessage("result", [msg.args[0] + msg.args[1]]));
+          break;
+        }
+      case "subtract":
+        {
+          worker.sendMessage(IpcMessage("result", [msg.args[0] - msg.args[1]]));
+          break;
+        }
+      case "stop":
+        {
+          busyIndicator.exit();
+          break;
+        }
+      default:
+        {
+          worker.sendMessage(IpcMessage("invalid"));
+        }
     }
     // NOTE:
     // return true or null -- to allow downstream message handlers to process message
@@ -71,15 +75,20 @@ void testIsolateWithMessaging() {
         args: [],
         onMessage: (IpcMessage msg) {
           switch (msg.type) {
-            case "result": {
-              results.add(msg.args[0]);
-              waitForResults.exit();
-              break;
-            }
+            case "result":
+              {
+                results.add(msg.args[0]);
+                waitForResults.exit();
+                break;
+              }
           }
         },
-        onStart: () { debugPrint("Background message-based calculator process started.");  },
-        onFinish: () { debugPrint("Background message-based calculator process finished.");  },
+        onStart: () {
+          debugPrint("Background message-based calculator process started.");
+        },
+        onFinish: () {
+          debugPrint("Background message-based calculator process finished.");
+        },
       ),
     );
 
@@ -90,8 +99,8 @@ void testIsolateWithMessaging() {
     await waitForResults.wait();
 
     // check result
-    expect (results.length, equals(1));
-    expect (results[0], equals(3));
+    expect(results.length, equals(1));
+    expect(results[0], equals(3));
 
     // Send 2 message requests to child isolate
     waitForResults.enter();
@@ -102,14 +111,12 @@ void testIsolateWithMessaging() {
     await waitForResults.wait();
 
     // check results
-    expect (results.length, equals(3));
-    expect (results[1], equals(8));
-    expect (results[2], equals(3));
+    expect(results.length, equals(3));
+    expect(results[1], equals(8));
+    expect(results[2], equals(3));
 
     // Send message to child isolate to stop processing
     handle.send(IpcMessage("stop"));
     await handle.result;
-
   });
-
 }

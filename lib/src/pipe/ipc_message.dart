@@ -1,7 +1,5 @@
-
 /// Message passed across a pipe channel with a string type and dynamic arguments.
 class IpcMessage {
-
   /// Identifies the command or event kind (for example, `'play'`, `'pause'`, or `'error'`).
   final String type;
 
@@ -10,11 +8,12 @@ class IpcMessage {
 
   /// Creates a [IpcMessage] and freezes [args] so listeners cannot mutate shared data.
   IpcMessage(this.type, [List<dynamic> args = const []])
-      : args = List.unmodifiable(args);
+    : args = List.unmodifiable(args);
 
   /// timestamp (in milliseconds since epoch) of when message was created
   final DateTime timestamp = DateTime.now();
 
   @override
-  String toString() => '{PipeMessage type: $type, timestamp: $timestamp, args: $args}';
+  String toString() =>
+      '{PipeMessage type: $type, timestamp: $timestamp, args: $args}';
 }

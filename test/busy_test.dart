@@ -22,7 +22,6 @@ void main() {
 
 void testBusyIndicator() {
   test('BusyIndicator #1', () async {
-
     // declare busy indicator
     BusyIndicator busyIndicator = BusyIndicator(
       name: 'test',
@@ -31,15 +30,15 @@ void testBusyIndicator() {
       },
       onExit: () {
         // do refresh UI or something as necessary
-      }
+      },
     );
-    
+
     busyIndicator.enter();
-    busyIndicator.enter(userData: "green" );
+    busyIndicator.enter(userData: "green");
     busyIndicator.enter();
-    busyIndicator.enter(userData: "yellow" );
+    busyIndicator.enter(userData: "yellow");
     busyIndicator.enter();
-    busyIndicator.enter(userData: "red" );
+    busyIndicator.enter(userData: "red");
 
     debugPrint("Application is busy: ${busyIndicator.isBusy}");
     expect(busyIndicator.isBusy, equals(true));
@@ -53,7 +52,7 @@ void testBusyIndicator() {
     debugPrint("$busyIndicator w/ user data: ${busyIndicator.userData}");
     expect(busyIndicator.userData, equals("yellow"));
 
-    WaitUtility.waitForCondition((_,_) {
+    WaitUtility.waitForCondition((_, _) {
       if (busyIndicator.isBusy) {
         busyIndicator.exit();
         debugPrint("$busyIndicator w/ user data: ${busyIndicator.userData}");
@@ -68,7 +67,6 @@ void testBusyIndicator() {
     expect(busyIndicator.isBusy, equals(false));
 
     busyIndicator.dispose();
-    
   });
 }
 
@@ -82,20 +80,18 @@ void testBusyException() {
         expect(applicationActivity.isBusy, equals(true));
 
         debugPrint("Q: Is application doing activity?");
-        debugPrint("A: ${applicationActivity.isBusy? 'Yes' : 'No' }");
+        debugPrint("A: ${applicationActivity.isBusy ? 'Yes' : 'No'}");
 
         throw Exception('Yikes!  Something bad happened!');
-
       } finally {
         applicationActivity.exit();
       }
-
     } catch (_) {
       // ignore
     }
 
     debugPrint("Q: How about now?");
-    debugPrint("A: ${applicationActivity.isBusy? 'Yes' : 'No' }");
+    debugPrint("A: ${applicationActivity.isBusy ? 'Yes' : 'No'}");
     expect(applicationActivity.isBusy, equals(false));
 
     // dispose application activity
@@ -103,6 +99,5 @@ void testBusyException() {
 
     // wait should immediately return, since busy indicator was disposed
     await applicationActivity.wait();
-
   });
 }

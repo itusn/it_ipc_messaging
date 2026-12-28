@@ -1,0 +1,16 @@
+name: it_ipc_messaging_example
+description: Example application for it_ipc_messaging.
+
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  material_ui: ^1.2.0
+
+  it_ipc_messaging:
+    path: ../

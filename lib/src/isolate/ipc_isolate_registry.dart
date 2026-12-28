@@ -14,11 +14,10 @@ IpcIsolateTaskRegistry ipcIsolateTaskRegistry = IpcIsolateTaskRegistry();
 /// [IpcIsolateTaskRegistry] manage isolate method registration so they
 /// may be easily referred to using a human-friendly name.
 class IpcIsolateTaskRegistry {
-
   /// Constructor for isolate method name registry.
   IpcIsolateTaskRegistry();
 
-  final Map<String, IpcIsolateWorkerMethod> _taskMap =  { };
+  final Map<String, IpcIsolateWorkerMethod> _taskMap = {};
 
   /// Register a name to a global / static / isolate-compliant method
   /// [name] name or alias of the method
@@ -40,6 +39,6 @@ class IpcIsolateTaskRegistry {
   }
 
   /// Get list of entries in the registry
-  Iterable<MapEntry<String,IpcIsolateWorkerMethod>> get entries => _taskMap.entries;
-
+  Iterable<MapEntry<String, IpcIsolateWorkerMethod>> get entries =>
+      _taskMap.entries;
 }

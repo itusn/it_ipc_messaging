@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'ipc_message.dart';
 
 /// One-way buffered pipe backed by a single-subscription [StreamController].
@@ -13,9 +14,7 @@ class _IpcDirectedPipe {
   late final StreamController<IpcMessage> _controller;
 
   _IpcDirectedPipe() {
-    _controller = StreamController<IpcMessage>(
-      onListen: _flushPending,
-    );
+    _controller = StreamController<IpcMessage>(onListen: _flushPending);
   }
 
   /// Incoming stream consumed by the receiving endpoint.
@@ -50,7 +49,6 @@ class _IpcDirectedPipe {
       await _controller.close();
     }
   }
-
 }
 
 /// One end of a two-way [IpcDirectedPipeChannel], reading from [input] and writing via [send].
@@ -125,6 +123,9 @@ class IpcDirectedPipeChannel {
 
   /// Closes both directional pipes and releases buffered messages.
   Future<void> dispose() async {
-    await Future.wait([_serverSideToClientSide.close(), _clientSideToServerSide.close()]);
+    await Future.wait([
+      _serverSideToClientSide.close(),
+      _clientSideToServerSide.close(),
+    ]);
   }
 }

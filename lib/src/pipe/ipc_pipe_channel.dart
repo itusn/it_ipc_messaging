@@ -1,12 +1,13 @@
 import 'dart:async';
+
 import 'ipc_message.dart';
 
 /// One end of a bi-directional pipe, exposing separate input and output streams.
 /// Useful in one-to-many and many-to-many message exchange scenarios.
 class IpcPipeEndpoint {
-
   final Stream<IpcMessage> input;
-  final StreamController<IpcMessage> _outputController = StreamController<IpcMessage>.broadcast();
+  final StreamController<IpcMessage> _outputController =
+      StreamController<IpcMessage>.broadcast();
 
   bool _isDisposed = false;
 
@@ -39,7 +40,6 @@ class IpcPipeEndpoint {
 /// Messages sent via `serverSide.send(...)` arrive on `clientSide.input`, and messages sent
 /// via `clientSide.send(...)` arrive on `serverSide.input`.
 class IpcPipeChannel {
-
   /// Service-side (or first endpoint) of the channel.
   late final IpcPipeEndpoint serverSide;
 
@@ -47,29 +47,43 @@ class IpcPipeChannel {
   late final IpcPipeEndpoint clientSide;
 
   IpcPipeChannel() {
-    final controllerServerSidetoClientSide = StreamController<IpcMessage>.broadcast();
-    final controllerClientSidetoServerSide = StreamController<IpcMessage>.broadcast();
+    final controllerServerSidetoClientSide =
+        StreamController<IpcMessage>.broadcast();
+    final controllerClientSidetoServerSide =
+        StreamController<IpcMessage>.broadcast();
 
-    serverSide = IpcPipeEndpoint._(input: controllerClientSidetoServerSide.stream);
-    clientSide = IpcPipeEndpoint._(input: controllerServerSidetoClientSide.stream);
+    serverSide = IpcPipeEndpoint._(
+      input: controllerClientSidetoServerSide.stream,
+    );
+    clientSide = IpcPipeEndpoint._(
+      input: controllerServerSidetoClientSide.stream,
+    );
 
     // Forward serverSide outbound -> clientSide inbound
     serverSide.output.listen(
-          (msg) {
-        if (!controllerServerSidetoClientSide.isClosed) controllerServerSidetoClientSide.add(msg);
+      (msg) {
+        if (!controllerServerSidetoClientSide.isClosed) {
+          controllerServerSidetoClientSide.add(msg);
+        }
       },
       onDone: () {
-        if (!controllerServerSidetoClientSide.isClosed) controllerServerSidetoClientSide.close();
+        if (!controllerServerSidetoClientSide.isClosed) {
+          controllerServerSidetoClientSide.close();
+        }
       },
     );
 
     // Forward clientSide outbound -> serverSide inbound
     clientSide.output.listen(
-          (msg) {
-        if (!controllerClientSidetoServerSide.isClosed) controllerClientSidetoServerSide.add(msg);
+      (msg) {
+        if (!controllerClientSidetoServerSide.isClosed) {
+          controllerClientSidetoServerSide.add(msg);
+        }
       },
       onDone: () {
-        if (!controllerClientSidetoServerSide.isClosed) controllerClientSidetoServerSide.close();
+        if (!controllerClientSidetoServerSide.isClosed) {
+          controllerClientSidetoServerSide.close();
+        }
       },
     );
   }
@@ -78,4 +92,3 @@ class IpcPipeChannel {
     await Future.wait([serverSide.dispose(), clientSide.dispose()]);
   }
 }
-

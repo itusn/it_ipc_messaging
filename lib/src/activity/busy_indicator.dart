@@ -9,11 +9,12 @@ import 'dart:async';
 /// whether some activity is currently being performed.  The utility class may
 /// be used to also wait til activities are completed before performing an action.
 class BusyIndicator {
-
   /// Name of busy counter (informational only)
   final String? name;
+
   /// callback when busy state is entered
   dynamic Function()? _onEnter;
+
   /// callback when busy state is exited
   dynamic Function()? _onExit;
 
@@ -35,7 +36,7 @@ class BusyIndicator {
   BusyIndicator({
     this.name,
     dynamic Function()? onEnter,
-    dynamic Function()? onExit
+    dynamic Function()? onExit,
   }) {
     _onEnter = onEnter;
     _onExit = onExit;
@@ -66,7 +67,9 @@ class BusyIndicator {
     if (_isDisposed) return;
     _busyCounter++;
     if (userData != null) {
-      _busyUserDataList.add(_BusyUserData(userdata: userData, counter: _busyCounter));
+      _busyUserDataList.add(
+        _BusyUserData(userdata: userData, counter: _busyCounter),
+      );
     }
     try {
       _onEnter?.call();
@@ -80,7 +83,8 @@ class BusyIndicator {
   void exit() {
     if (_isDisposed || _busyCounter <= 0) return;
     _busyCounter--;
-    while (_busyUserDataList.isNotEmpty && (_busyUserDataList.last.counter > _busyCounter)) {
+    while (_busyUserDataList.isNotEmpty &&
+        (_busyUserDataList.last.counter > _busyCounter)) {
       _busyUserDataList.removeLast();
     }
     try {
@@ -128,7 +132,6 @@ class BusyIndicator {
     }
   }
 
-
   /// return true if not disposed
   bool get active => !_isDisposed;
 
@@ -140,7 +143,8 @@ class BusyIndicator {
   int get busyCounter => _busyCounter;
 
   /// return current user data value based on busy counter.
-  dynamic get userData => (_busyUserDataList.isNotEmpty? _busyUserDataList.last.userdata : null);
+  dynamic get userData =>
+      (_busyUserDataList.isNotEmpty ? _busyUserDataList.last.userdata : null);
 
   /// Is [BusyIndicator] disposed
   bool _isDisposed = false;
@@ -165,7 +169,6 @@ class BusyIndicator {
   String toString() {
     return "{BusyIndicator ${name ?? "(unnamed)"}: counter: $_busyCounter}";
   }
-
 }
 
 /// Container to hold user-defined data, and the # of times busy state was entered.
@@ -174,4 +177,3 @@ class _BusyUserData {
   final dynamic userdata;
   final int counter;
 }
-

@@ -14,7 +14,7 @@ import 'ipc_isolate_common.dart';
 ///
 /// This may be used by traditional child isolate methods that do NOT use [IpcIsolateWorkerMethod]
 /// method definition, but rather use the traditional definition of:
-///     void Function(List<dynamic> args)
+///     void Function(List args)
 /// If no child task is running, the value of [ipcActiveIsolateWorker] is set to null.
 IpcIsolateWorker? ipcActiveIsolateWorker;
 
@@ -34,8 +34,10 @@ class _IpcIsolateWorker {
 
   /// Current running task
   _IpcIsolateWorkerWrapper? _currentTask;
+
   /// Map of tasks
-  final Map<int,_IpcIsolateWorkerWrapper> _taskMap = { };
+  final Map<int, _IpcIsolateWorkerWrapper> _taskMap = {};
+
   /// queue tracking pending tasks
   final List<_IpcIsolateWorkerWrapper> _taskList = [];
 
@@ -49,7 +51,9 @@ class _IpcIsolateWorker {
     IpcTaskInfo? newTask = args[2] as IpcTaskInfo?;
     if (newTask != null) {
       // queue up task
-      _addTaskWorkerRequest(_IpcIsolateWorkerWrapper(task: newTask, worker: this));
+      _addTaskWorkerRequest(
+        _IpcIsolateWorkerWrapper(task: newTask, worker: this),
+      );
     }
 
     _isolateReceivePort = ReceivePort();
@@ -58,39 +62,45 @@ class _IpcIsolateWorker {
       final data = message as List;
       String messageType = data[0] as String;
       switch (messageType) {
-        case "task": {
-          _addTaskWorkerRequest( _IpcIsolateWorkerWrapper(task: data[1] as IpcTaskInfo, worker: this) );
-          // notify wait on task completer that a task has been queued up
-          _waitOnNextTaskCompleter?.complete();
-          break;
-        }
-        case "cancel": {
-          int id = data[1] as int;
-          _taskMap[id]?._isCancelled = true;
-          break;
-        }
-        case "message": {
-          int id = data[1] as int;
-          IpcMessage? msg = data[2] as IpcMessage?;
-          if (msg != null) {
-            await _taskMap[id]?.processMessageFromCaller(msg);
-            // await _processMessage(msg);
+        case "task":
+          {
+            _addTaskWorkerRequest(
+              _IpcIsolateWorkerWrapper(
+                task: data[1] as IpcTaskInfo,
+                worker: this,
+              ),
+            );
+            // notify wait on task completer that a task has been queued up
+            _waitOnNextTaskCompleter?.complete();
+            break;
           }
-          break;
-        }
-        case "terminate": {
-          // request process to terminate (after completing current task)
-          _keepAlive = false;
-          _waitOnNextTaskCompleter?.complete(null);
-        }
+        case "cancel":
+          {
+            int id = data[1] as int;
+            _taskMap[id]?._isCancelled = true;
+            break;
+          }
+        case "message":
+          {
+            int id = data[1] as int;
+            IpcMessage? msg = data[2] as IpcMessage?;
+            if (msg != null) {
+              await _taskMap[id]?.processMessageFromCaller(msg);
+              // await _processMessage(msg);
+            }
+            break;
+          }
+        case "terminate":
+          {
+            // request process to terminate (after completing current task)
+            _keepAlive = false;
+            _waitOnNextTaskCompleter?.complete(null);
+          }
       }
     });
 
     // Give the main isolate a port for cancellation requests.
-    _isolateMainPort.send([
-      'commPort',
-      _isolateReceivePort.sendPort,
-    ]);
+    _isolateMainPort.send(['commPort', _isolateReceivePort.sendPort]);
   }
 
   // add task worker request to queue and map
@@ -127,30 +137,37 @@ class _IpcIsolateWorker {
           // check if the task has a valid function
           if (_currentTask!.task.isValid) {
             // call task worker's method / entry point
-            if (_currentTask!.task.method is dynamic Function(IpcIsolateWorker)) {
+            if (_currentTask!.task.method
+                is dynamic Function(IpcIsolateWorker)) {
               await _currentTask!.task.method!.call(_currentTask!);
-            } else if (_currentTask!.task.method is dynamic Function(List<dynamic>)) {
+            } else if (_currentTask!.task.method
+                is dynamic Function(List<dynamic>)) {
               // NOTE: method must use [ipcActiveIsolateWorker] to access worker methods (ie. sending messages, result, progress etc.)
               await _currentTask!.task.method!.call(_currentTask!.task.args);
             } else {
               // Don't know how to handle this method
               if (kDebugMode) {
-                print("Unable to run method w/ unknown definition: ${_currentTask!.task.method}");
+                print(
+                  "Unable to run method w/ unknown definition: ${_currentTask!.task.method}",
+                );
               }
             }
           } else {
             // invalid task, report result w/ invalid task name
-            sendResult(_currentTask!.task.id, IpcIsolateResult(
-              rc: null,
-              status: "Task '${_currentTask?.task.name}' not registered w/ ipcIsolateTaskRegistry!",
-              data: null,
-            ),
+            sendResult(
+              _currentTask!.task.id,
+              IpcIsolateResult(
+                rc: null,
+                status:
+                    "Task '${_currentTask?.task.name}' not registered w/ ipcIsolateTaskRegistry!",
+                data: null,
+              ),
             );
           }
         } on IpcIsolateCancelledException {
           sendCancelled(_currentTask!.task.id);
         } catch (e) {
-          sendError(_currentTask!.task.id,e);
+          sendError(_currentTask!.task.id, e);
         }
         // send task ended message
         try {
@@ -178,37 +195,43 @@ class _IpcIsolateWorker {
   }
 
   void sendError(int id, dynamic e) {
-    _isolateMainPort.send(['error', id, e.toString(), ]);
+    _isolateMainPort.send(['error', id, e.toString()]);
   }
 
   void sendMessage(int id, IpcMessage message) {
-    _isolateMainPort.send(['message', id, message, ]);
+    _isolateMainPort.send(['message', id, message]);
   }
 
-  void sendProgress(int id, double percentage, String activity, [String? detail, dynamic userdata]) {
+  void sendProgress(
+    int id,
+    double percentage,
+    String activity, [
+    String? detail,
+    dynamic userdata,
+  ]) {
     _isolateMainPort.send([
       'progress',
       id,
       percentage,
       activity,
-      detail??"",
-      userdata
+      detail ?? "",
+      userdata,
     ]);
   }
 
   void sendResult(int id, IpcIsolateResult result) {
-    _isolateMainPort.send([ 'result', id, result, ]);
+    _isolateMainPort.send(['result', id, result]);
   }
 
   void sendTaskStarted(int id) {
     // report that current task has started, and there are # of queue tasks still pending (including current)
-    _isolateMainPort.send([ 'started', id, DateTime.now(), _taskList.length ]);
+    _isolateMainPort.send(['started', id, DateTime.now(), _taskList.length]);
   }
 
   void sendTaskEnded(int id) {
     // report that current task has completed, and there are # of queue tasks pending
     // if queued tasks pending = 0, that means isolate is idle
-    _isolateMainPort.send([ 'ended', id, DateTime.now(), _taskList.length ]);
+    _isolateMainPort.send(['ended', id, DateTime.now(), _taskList.length]);
   }
 
   /// wait on next task
@@ -240,13 +263,13 @@ class _IpcIsolateWorker {
       return true;
     }
   }
-
 }
 
 // ----------------------------------------------------------------------------
 /// Isolate Tasks uses IpcIsolateWorker interface to check status and communicate
 /// back to the parent caller of the task/process.
 class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
+  /// Worker Wrapper constructor
   _IpcIsolateWorkerWrapper({required this.task, required this._worker}) {
     // check if task has method, else check task registry for mapping
     task.method ??= ipcIsolateTaskRegistry.getMethod(task.name);
@@ -255,8 +278,10 @@ class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
   /// Information about the task (ie. id, name, method, arguments]
   @override
   final IpcTaskInfo task;
+
   /// Interface back to the main Isolate worker processing instance
   final _IpcIsolateWorker _worker;
+
   /// Flag indicating whether this specific task was cancelled by parent
   bool _isCancelled = false;
 
@@ -275,7 +300,12 @@ class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
 
   /// Report process back to caller
   @override
-  void sendProgress(double percentage, String activity, [String? detail, dynamic userdata]) {
+  void sendProgress(
+    double percentage,
+    String activity, [
+    String? detail,
+    dynamic userdata,
+  ]) {
     _worker.sendProgress(task.id, percentage, activity, detail, userdata);
   }
 
@@ -308,6 +338,7 @@ class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
 
   /// Registered message handlers
   final List<IpcMessageHandler> _messageHandlers = [];
+
   /// Queued up messages
   final Queue<IpcMessage> _queuedMessages = Queue<IpcMessage>();
 
@@ -325,6 +356,7 @@ class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
     }
   }
 
+  /// Register message handler
   @override
   Future<bool> registerMessageHandler(IpcMessageHandler handler) async {
     if (_messageHandlers.contains(handler)) return false;
@@ -337,11 +369,13 @@ class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
     return true;
   }
 
+  /// Unregister message handler
   @override
   void unregisterMessageHandler(IpcMessageHandler handler) {
     _messageHandlers.remove(handler);
   }
 
+  /// Clear message handlers
   @override
   void clearMessageHandlers() {
     _messageHandlers.clear();
@@ -368,5 +402,4 @@ class _IpcIsolateWorkerWrapper implements IpcIsolateWorker {
       }
     }
   }
-
 }
