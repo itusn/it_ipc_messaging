@@ -7,21 +7,63 @@ import 'package:it_ipc_messaging/it_ipc_messaging.dart';
 /// Main entry-point
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  runApp(MyApp());
 }
 
 /// Example application
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  MyApp({Key? key}) : super(key: key);
+
+  final ThemeData appTheme = ThemeData(
+    useMaterial3: true,
+
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xff2b96c0),
+      primary: const Color(0xff2b96c0),
+      secondary: const Color(0xfff0c988),
+      surface: Colors.white,
+      brightness: Brightness.light,
+    ),
+
+    scaffoldBackgroundColor: Colors.white,
+
+    // AppBar
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0xff2b96c0),
+      foregroundColor: Colors.white,
+      elevation: 0,
+      centerTitle: false,
+    ),
+
+    // Default ElevatedButton
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xff08679f),
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: Colors.grey.shade300,
+        disabledForegroundColor: Colors.grey.shade600,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 14,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    ),
+
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: Colors.yellow,
+    ),
+
+  );
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Demo',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
+      theme: appTheme,
       home: const DemoPage(),
     );
   }
@@ -150,7 +192,7 @@ class _DemoPageState extends State<DemoPage> {
                 child: const Text('Do Isolate Example')),
             SizedBox(height: 16, width: 16),
             (_taskHandle?.progress != null)
-                ? LinearProgressIndicator(value: _taskHandle!.progress)
+                ? LinearProgressIndicator(value: _taskHandle!.progress, color: Color(0xffde7138))
                 : Container(),
             (_isolateServiceProgressActivity != null)
                 ? Text("Isolate is $_isolateServiceProgressActivity")
