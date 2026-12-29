@@ -355,6 +355,12 @@ be used to show a progress indicator or wait til the application has completed p
   await _busyIndicator.wait() // wait for all processing to complete 
 ```
 
+## Example
+
+The Example application provides a visual demonstration of some of the features (ie. BusyIndicator, Pipe Channel, and Isolate)
+
+https://github.com/user-attachments/assets/67d1b0e6-3e7d-4292-99ff-c17d0fc51647
+
 ## Additional information
 
 See test samples for more examples on how to use pipes, spawn isolates, busy indicators, 
